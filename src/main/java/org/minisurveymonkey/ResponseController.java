@@ -125,7 +125,7 @@ public class ResponseController {
 
         for (Question question : fill.getQuestions()) {
             String key = "q_" + question.getId();
-            String value = params.get(key);
+            String value = params.getOrDefault(key, "");
             Answer answer = new Answer();
             answer.setQuestion(question);
             answer.setAnswer(value);
