@@ -20,10 +20,12 @@ public class ResponseController {
     private static final int MAX_TEXT_LENGTH = 255;
     private final SurveyRepository surveyRepository;
     private final SurveyResponseRepository  surveyResponseRepository;
+    private final ResponseService responseService;
 
-    public ResponseController(SurveyRepository surveyRepository, SurveyResponseRepository surveyResponseRepository) {
+    public ResponseController(SurveyRepository surveyRepository, ResponseService responseService,SurveyResponseRepository surveyResponseRepository) {
         this.surveyRepository = surveyRepository;
         this.surveyResponseRepository = surveyResponseRepository;
+        this.responseService = responseService;
     }
 
     // Make a new template that shows the survey title and lists each question’s text
@@ -133,7 +135,7 @@ public class ResponseController {
         }
 
         // Save survey
-        surveyResponseRepository.save(surveyResponse);
+        responseService.save(surveyResponse);
         redirectAttributes.addFlashAttribute("submissionSuccess", true);
 
         return "redirect:/surveys/" + id + "/confirmation";
