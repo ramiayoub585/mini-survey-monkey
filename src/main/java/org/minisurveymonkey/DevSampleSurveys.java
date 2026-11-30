@@ -18,9 +18,11 @@ import java.util.List;
 public class DevSampleSurveys implements CommandLineRunner {
     private static final Logger logger = LoggerFactory.getLogger(DevSampleSurveys.class);
     private final SurveyRepository surveyRepository;
+    private final SurveyResponseRepository responseRepository;
 
-    public DevSampleSurveys(SurveyRepository surveyRepository) {
+    public DevSampleSurveys(SurveyRepository surveyRepository, SurveyResponseRepository responseRepository) {
         this.surveyRepository = surveyRepository;
+        this.responseRepository = responseRepository;
     }
 
     @Override
@@ -28,8 +30,13 @@ public class DevSampleSurveys implements CommandLineRunner {
         Survey open = buildSurvey("Coffee Habits (open)", true);
         Survey closed = buildSurvey("Old Feedback Survey (closed)", false);
 
-        open = surveyRepository.save(open);
+        // Save the closed survey first so it gets id 1 for the API demo
         closed = surveyRepository.save(closed);
+        open = surveyRepository.save(open);
+
+        addResponse(closed, "Coffee", "2", "Morning");
+        addResponse(closed, "Tea", "1", "Morning");
+        addResponse(closed, "Coffee", "3", "Afternoon");
 
         logger.info("Open sample survey:   http://localhost:8080/surveys/{}/fill", open.getId());
         logger.info("Closed sample survey: http://localhost:8080/surveys/{}/fill", closed.getId());
@@ -59,5 +66,18 @@ public class DevSampleSurveys implements CommandLineRunner {
         survey.addQuestion(choice);
 
         return survey;
+    }
+
+    // Save one response with an answer for each question, in question order
+    private void addResponse(Survey survey, String... values) {
+        SurveyResponse response = new SurveyResponse();
+        response.setSurvey(survey);
+        for (int i = 0; i < values.length; i++) {
+            Answer answer = new Answer();
+            answer.setQuestion(survey.getQuestions().get(i));
+            answer.setAnswer(values[i]);
+            response.addAnswer(answer);
+        }
+        responseRepository.save(response);
     }
 }
