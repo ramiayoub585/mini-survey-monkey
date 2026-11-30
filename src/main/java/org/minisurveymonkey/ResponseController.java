@@ -20,10 +20,19 @@ public class ResponseController {
     private static final int MAX_TEXT_LENGTH = 255;
     private final SurveyRepository surveyRepository;
     private final SurveyResponseRepository  surveyResponseRepository;
+    private final ResponseService responseService;
+    private final ResultsService resultsService;
 
-    public ResponseController(SurveyRepository surveyRepository, SurveyResponseRepository surveyResponseRepository) {
+    public ResponseController(
+            SurveyRepository surveyRepository,
+            ResponseService responseService,
+            SurveyResponseRepository surveyResponseRepository,
+            ResultsService resultsService) {
+
         this.surveyRepository = surveyRepository;
         this.surveyResponseRepository = surveyResponseRepository;
+        this.responseService = responseService;
+        this.resultsService = resultsService;
     }
 
     // Make a new template that shows the survey title and lists each question’s text
@@ -133,7 +142,7 @@ public class ResponseController {
         }
 
         // Save survey
-        surveyResponseRepository.save(surveyResponse);
+        responseService.save(surveyResponse);
         redirectAttributes.addFlashAttribute("submissionSuccess", true);
 
         return "redirect:/surveys/" + id + "/confirmation";
@@ -156,31 +165,22 @@ public class ResponseController {
     // Get the results of the respondents once the survey is closed.
     @GetMapping("/surveys/{id}/results")
     public String viewResults(@PathVariable Long id, Model model) {
-        Survey survey = surveyRepository.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+        Survey survey = surveyRepository.findById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
 
         if (survey.isActive()) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Survey is still open");
         }
 
-        List<SurveyResponse> responses = surveyResponseRepository.findBySurvey(survey);
+        // Compile results using the concurrency-limited service
+        List<QuestionResult> results = resultsService.compile(survey);
 
-        Map<Long, List<String>> answersByQuestion = new HashMap<>();
-        for (SurveyResponse response : responses) {
-            for (Answer answer : response.getAnswers()) {
-                answersByQuestion.computeIfAbsent(answer.getQuestion().getId(), k -> new ArrayList<>())
-                        .add(answer.getAnswer());
-            }
-        }
-
-        List<QuestionResult> results = new ArrayList<>();
-        for (Question question : survey.getQuestions()) {
-            results.add(new QuestionResult(question, answersByQuestion.getOrDefault(question.getId(), List.of())));
-        }
+        // Count responses directly from the database
+        long responseCount = surveyResponseRepository.countBySurvey(survey);
 
         model.addAttribute("survey", survey);
-        model.addAttribute("responseCount", responses.size());
+        model.addAttribute("responseCount", responseCount);
         model.addAttribute("results", results);
+
         return "results";
     }
 }
