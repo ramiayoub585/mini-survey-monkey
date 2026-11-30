@@ -1,4 +1,3 @@
-
 package org.minisurveymonkey;
 
 import org.springframework.resilience.annotation.ConcurrencyLimit;
@@ -50,3 +49,4 @@ public class ResultsService {
         return results;
     }
 }
+

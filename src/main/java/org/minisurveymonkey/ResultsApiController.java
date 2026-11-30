@@ -6,6 +6,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
+import org.jspecify.annotations.Nullable;
 
 import java.util.List;
 import java.util.Map;
@@ -17,9 +18,8 @@ import java.util.Map;
 @RequestMapping("/api/surveys/{id}/results")
 public class ResultsApiController {
 
-    public record ResultV1(String question, Map<String, Long> counts) {}
-
-    public record ResultV2(String question, String type, int total, Map<String, Long> counts) {}
+    public record ResultV1(@Nullable String question, Map<String, Long> counts) {}
+    public record ResultV2(@Nullable String question, String type, int total, Map<String, Long> counts) {}
 
     private final SurveyRepository surveyRepository;
     private final ResultsService resultsService;
