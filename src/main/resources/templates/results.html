@@ -53,7 +53,7 @@
 <body>
 <header th:replace="~{fragments/header :: header('surveyor')}"></header>
 <h1 th:text="${survey.title}">Survey title</h1>
-<p><a th:href="@{/surveys/{id}(id=${survey.id})}">Back to Survey Page</a></p>
+<p><a class="button" th:href="@{/surveys/{id}(id=${survey.id})}">Back to Survey Page</a></p>
 
 <p>Responses: <span th:text="${responseCount}">0</span></p>
 <p th:if="${responseCount == 0}">No responses yet. Charts will appear here once someone has answered the survey.</p>

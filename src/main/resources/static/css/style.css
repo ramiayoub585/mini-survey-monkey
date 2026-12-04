@@ -148,7 +148,8 @@ body > header nav a {
   text-decoration: none;
 }
 body > header nav a:hover { color: var(--header-ink); text-decoration: underline; }
- 
+body > header > a:hover { color: var(--header-ink); text-decoration: underline; }
+
 body > header nav a[aria-current="page"] { color: var(--header-ink); font-weight: 700; border-bottom-color: var(--tan); }
 body > header img { display: block; height: 1.75rem; width: auto; }
  
