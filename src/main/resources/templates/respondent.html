@@ -15,7 +15,7 @@
 <ul>
   <li th:each="survey : ${surveys}">
     <span th:text="${survey.title}">Title</span>
-    - <a th:href="@{/surveys/{id}/fill(id=${survey.id})}">Take survey</a>
+    <a class="button" th:href="@{/surveys/{id}/fill(id=${survey.id})}">Take survey</a>
   </li>
 </ul>
 </body>
