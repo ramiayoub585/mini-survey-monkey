@@ -9,17 +9,17 @@
 <body>
 <header th:replace="~{fragments/header :: header('surveyor')}"></header>
 <h1 th:text="${survey.title}">Survey title</h1>
-<p><a th:href="@{/surveys/{id}(id=${survey.id})}">Back to Survey Page</a></p>
+<p><a class="button" th:href="@{/surveys/{id}(id=${survey.id})}">Back to Survey Page</a></p>
 
 <h2>Questions</h2>
 <p th:if="${#lists.isEmpty(survey.questions)}">No questions yet.</p>
 <ol>
     <li th:each="q : ${survey.questions}">
         <span th:unless="${locked}">
-            <a th:href="@{/surveys/{s}/questions/{q}/edit(s=${survey.id},q=${q.id})}">Edit</a>
+            <a class="button" th:href="@{/surveys/{s}/questions/{q}/edit(s=${survey.id},q=${q.id})}">Edit</a>
             <form th:action="@{/surveys/{s}/questions/{q}/delete(s=${survey.id},q=${q.id})}" method="post"
                   style="display:inline" onsubmit="return confirm('Delete this question?');">
-                <button type="submit">Delete</button>
+                <button type="submit" class="danger">Delete</button>
             </form>
         </span>
         <span th:text="${q.text}">Question text</span>
@@ -32,32 +32,33 @@
     </li>
 </ol>
 
-<p th:if="${locked}" th:text="${locked}" style="color: gray">Locked</p>
+<p class="hint" th:if="${locked}" th:text="${locked}">Locked</p>
 <div th:unless="${locked}">
     <h2>Add a question</h2>
-<p style="color: red" th:if="${error}" th:text="${error}">Error message</p>
+    <p class="error" role="alert" th:if="${error}" th:text="${error}">Error message</p>
 
-<form th:action="@{/surveys/{id}/questions(id=${survey.id})}" th:object="${question}" method="post">
-    <p>Question: <input type="text" th:field="*{text}" required size="60"></p>
+    <form th:action="@{/surveys/{id}/questions(id=${survey.id})}" th:object="${question}" method="post">
+        <label>Question: <input type="text" th:field="*{text}" required></label>
 
-    <p>Type:
-        <select th:field="*{questionType}">
-            <option th:each="t : ${questionTypes}" th:value="${t}" th:text="${t}">TEXT</option>
-        </select>
-    </p>
+        <label>Type:
+            <select th:field="*{questionType}">
+                <option th:each="t : ${questionTypes}" th:value="${t}" th:text="${t}">TEXT</option>
+            </select>
+        </label>
 
-    <div id="numberFields">
-        <p>Minimum: <input type="number" th:field="*{minValue}"></p>
-        <p>Maximum: <input type="number" th:field="*{maxValue}"></p>
-    </div>
+        <div id="numberFields">
+            <label>Minimum: <input type="number" th:field="*{minValue}"></label>
+            <label>Maximum: <input type="number" th:field="*{maxValue}"></label>
+        </div>
 
-    <div id="choiceFields">
-        <p>Options (separated by commas or new lines):</p>
-        <textarea name="optionsText" rows="5" cols="40" th:text="${optionsText}"></textarea>
-    </div>
+        <div id="choiceFields">
+            <label>Options (separated by commas or new lines):
+                <textarea name="optionsText" rows="5" th:text="${optionsText}"></textarea>
+            </label>
+        </div>
 
-    <button type="submit">Add question</button>
-</form>
+        <button type="submit">Add question</button>
+    </form>
 </div>
 <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
 <script th:src="@{/js/question.js}"></script>
