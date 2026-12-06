@@ -41,6 +41,7 @@ class ErrorPageTests {
         assertFalse(response.body().contains("Whitelabel Error Page"));
         assertTrue(response.body().contains("<header>"));
         assertTrue(response.body().contains("/css/style.css"));
+        assertTrue(response.body().contains("<a class=\"button\" href=\"/\">Back to home</a>"));
     }
 
     @Test
