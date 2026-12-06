@@ -6,7 +6,7 @@
     <img th:src="@{/img/logo.png}" alt="" width="45" height="25">
     Mini-SurveyMonkey
   </a>
-  <nav aria-label="Main">
+  <nav th:unless="${active == 'home'}" aria-label="Main">
     <a th:href="@{/surveyor}" th:aria-current="${active == 'surveyor'} ? 'page'">Manage surveys</a>
     <a th:href="@{/respondent}" th:aria-current="${active == 'respondent'} ? 'page'">Take a survey</a>
   </nav>
