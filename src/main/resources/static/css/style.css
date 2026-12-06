@@ -326,4 +326,24 @@ thead th { border-bottom: var(--border) solid var(--ink); }
  
 div:has(> canvas) { position: relative; max-width: 28rem; margin: 0 0 var(--s4); }
 canvas { max-width: 100%; }
- 
+
+/* Home page: two big role buttons side by side (stacked on phones) */
+.role-choice {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: var(--s4);
+  margin: var(--s5) 0 var(--s6);
+}
+.role-choice .button {
+  flex-direction: column;
+  gap: var(--s2);
+  width: 100%;
+  min-height: 9rem;
+  margin: 0;
+  padding: var(--s5);
+  font-size: var(--step-1);
+}
+.role-choice .button small {
+  font-size: var(--step--1);
+  font-weight: 400;
+}
