@@ -165,22 +165,18 @@ public class ResponseController {
     // Get the results of the respondents once the survey is closed.
     @GetMapping("/surveys/{id}/results")
     public String viewResults(@PathVariable Long id, Model model) {
-        Survey survey = surveyRepository.findById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
-
+        Survey survey = surveyRepository.findById(id).orElseThrow(()
+                -> new ResponseStatusException(HttpStatus.NOT_FOUND));
         if (survey.isActive()) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Survey is still open");
         }
-
         // Compile results using the concurrency-limited service
         List<QuestionResult> results = resultsService.compile(survey);
-
         // Count responses directly from the database
         long responseCount = surveyResponseRepository.countBySurvey(survey);
-
         model.addAttribute("survey", survey);
         model.addAttribute("responseCount", responseCount);
         model.addAttribute("results", results);
-
         return "results";
     }
 }

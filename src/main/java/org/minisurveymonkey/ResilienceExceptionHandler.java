@@ -13,6 +13,8 @@ public class ResilienceExceptionHandler {
     @ExceptionHandler(InvocationRejectedException.class)
     public ResponseEntity<String> handleInvocationRejected(InvocationRejectedException exception) {
 
-        return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).header(HttpHeaders.RETRY_AFTER, "1").body("Server is busy. Please try again in 1 second.");
+        return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE)
+                .header(HttpHeaders.RETRY_AFTER, "1")
+                .body("Server is busy. Please try again in 1 second.");
     }
 }
