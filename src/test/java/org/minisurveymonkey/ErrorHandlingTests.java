@@ -20,6 +20,6 @@ public class ErrorHandlingTests {
     // Test that requesting a survey ID that doesn't exist returns HTTP 404 Not Found
     @Test
     void nonexistentSurveyReturns404() throws Exception {
-        mockMvc.perform(get("/surveys/999999")).andExpect(status().isNotFound());
+        mockMvc.perform(get("/surveys/999999").session(TestHelpers.surveyorSession())).andExpect(status().isNotFound());
     }
 }

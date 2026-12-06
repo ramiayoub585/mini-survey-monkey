@@ -10,6 +10,9 @@
     <a th:href="@{/surveyor}" th:aria-current="${active == 'surveyor'} ? 'page'">Manage surveys</a>
     <a th:href="@{/respondent}" th:aria-current="${active == 'respondent'} ? 'page'">Take a survey</a>
   </nav>
+  <form class="logout" th:if="${session != null and session.surveyorLoggedIn != null}" th:action="@{/logout}" method="post">
+    <button type="submit">Log out</button>
+  </form>
 </header>
 </body>
 </html>

@@ -1,6 +1,8 @@
 
 package org.minisurveymonkey;
 
+import org.springframework.mock.web.MockHttpSession;
+
 public final class TestHelpers {
 
     private TestHelpers() {
@@ -33,5 +35,11 @@ public final class TestHelpers {
         }
 
         return question;
+    }
+
+    public static MockHttpSession surveyorSession() {
+        MockHttpSession session = new MockHttpSession();
+        session.setAttribute(LoginController.SESSION_KEY, true);
+        return session;
     }
 }
