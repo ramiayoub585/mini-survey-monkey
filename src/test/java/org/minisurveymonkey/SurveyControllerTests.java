@@ -30,7 +30,7 @@ public class SurveyControllerTests {
     // Test that a POST request creates a new survey, saves it in the database, sets it as active, and redirects to /surveyor
     @Test
     void createSurvey() throws Exception {
-        mockMvc.perform(post("/surveys").param("title", "Integration Test Survey")).andExpect(status().is3xxRedirection()).andExpect(redirectedUrl("/surveyor"));
+        mockMvc.perform(post("/surveys").session(TestHelpers.surveyorSession()).param("title", "Integration Test Survey")).andExpect(status().is3xxRedirection()).andExpect(redirectedUrl("/surveyor"));
         boolean exists = surveyRepository.findAll().stream().anyMatch(s -> s.getTitle().equals("Integration Test Survey") && s.isActive());
 
         assertTrue(exists);
@@ -41,7 +41,7 @@ public class SurveyControllerTests {
     void viewSurvey() throws Exception {
         Survey survey = TestHelpers.createTestSurvey(surveyRepository, "View Test");
 
-        mockMvc.perform(get("/surveys/" + survey.getId()))
+        mockMvc.perform(get("/surveys/" + survey.getId()).session(TestHelpers.surveyorSession()))
                 .andExpect(status().isOk())
                 .andExpect(view().name("survey"))
                 .andExpect(model().attributeExists("survey"));
@@ -52,7 +52,7 @@ public class SurveyControllerTests {
     void surveyorPageLoads() throws Exception {
         TestHelpers.createTestSurvey(surveyRepository, "Dashboard Test");
 
-        mockMvc.perform(get("/surveyor"))
+        mockMvc.perform(get("/surveyor").session(TestHelpers.surveyorSession()))
                 .andExpect(status().isOk())
                 .andExpect(view().name("surveyor"))
                 .andExpect(model().attributeExists("surveys"));
@@ -67,7 +67,7 @@ public class SurveyControllerTests {
         closed.setActive(false);       // close 'Closed Survey'
         surveyRepository.save(closed);
 
-        mockMvc.perform(get("/respondent"))
+        mockMvc.perform(get("/respondent").session(TestHelpers.surveyorSession()))
                 .andExpect(status().isOk())
                 .andExpect(view().name("respondent"))
                 .andExpect(model().attribute("surveys", org.hamcrest.Matchers.hasItem(org.hamcrest.Matchers.hasProperty("id", org.hamcrest.Matchers.is(open.getId())))))
@@ -80,7 +80,7 @@ public class SurveyControllerTests {
         Survey survey = TestHelpers.createTestSurvey(surveyRepository,"Close Test");
 
         // Close survey
-        mockMvc.perform(post("/surveys/" + survey.getId() + "/close"))
+        mockMvc.perform(post("/surveys/" + survey.getId() + "/close").session(TestHelpers.surveyorSession()))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/surveys/" + survey.getId()));
 
@@ -97,7 +97,7 @@ public class SurveyControllerTests {
         surveyRepository.save(survey);
 
         // Load survey results and response count
-        mockMvc.perform(get("/surveys/" + survey.getId() + "/results"))
+        mockMvc.perform(get("/surveys/" + survey.getId() + "/results").session(TestHelpers.surveyorSession()))
                 .andExpect(status().isOk())
                 .andExpect(view().name("results"))
                 .andExpect(model().attributeExists(
@@ -109,6 +109,6 @@ public class SurveyControllerTests {
     void openSurveyResultsCannotBeViewed() throws Exception {
         Survey survey = TestHelpers.createTestSurvey(surveyRepository,"Open Results Test");
 
-        mockMvc.perform(get("/surveys/" + survey.getId() + "/results")).andExpect(status().isForbidden());
+        mockMvc.perform(get("/surveys/" + survey.getId() + "/results").session(TestHelpers.surveyorSession())).andExpect(status().isForbidden());
     }
 }

@@ -28,7 +28,7 @@ public class QuestionControllerTests {
         Survey survey = TestHelpers.createTestSurvey(surveyRepository, "Text Question Test");
 
         // Create TEXT question
-        mockMvc.perform(post("/surveys/" + survey.getId() + "/questions").param("text", "What is your name?").param("questionType", "TEXT"))
+        mockMvc.perform(post("/surveys/" + survey.getId() + "/questions").session(TestHelpers.surveyorSession()).param("text", "What is your name?").param("questionType", "TEXT"))
                 .andExpect(status().is3xxRedirection());
 
         Survey saved = surveyRepository.findById(survey.getId()).orElseThrow();
@@ -43,7 +43,7 @@ public class QuestionControllerTests {
         Survey survey = TestHelpers.createTestSurvey(surveyRepository,"Number Question Test");
 
         // Create NUMBER question
-        mockMvc.perform(post("/surveys/" + survey.getId() + "/questions")
+        mockMvc.perform(post("/surveys/" + survey.getId() + "/questions").session(TestHelpers.surveyorSession())
                         .param("text", "Rate from 1 to 10")
                         .param("questionType", "NUMBER")
                         .param("minValue", "1")
@@ -64,7 +64,7 @@ public class QuestionControllerTests {
         Survey survey = TestHelpers.createTestSurvey(surveyRepository,"Choice Question Test");
 
         // Create CHOICE question
-        mockMvc.perform(post("/surveys/" + survey.getId() + "/questions")
+        mockMvc.perform(post("/surveys/" + survey.getId() + "/questions").session(TestHelpers.surveyorSession())
                         .param("text", "Do you like coffee?")
                         .param("questionType", "CHOICE")
                         .param("optionsText", "Yes\nNo"))
@@ -85,7 +85,7 @@ public class QuestionControllerTests {
         Survey survey = TestHelpers.createTestSurvey(surveyRepository,"Invalid Question Test");
 
         // Create invalid NUMBER question
-        mockMvc.perform(post("/surveys/" + survey.getId() + "/questions")
+        mockMvc.perform(post("/surveys/" + survey.getId() + "/questions").session(TestHelpers.surveyorSession())
                         .param("text", "Invalid range")
                         .param("questionType", "NUMBER")
                         .param("minValue", "10")

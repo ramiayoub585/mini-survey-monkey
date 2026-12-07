@@ -32,7 +32,7 @@ class HeaderTests {
     }
 
     private void assertHeader(String url) throws Exception {
-        mockMvc.perform(get(url))
+        mockMvc.perform(get(url).session(TestHelpers.surveyorSession()))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("<header>")))
                 .andExpect(content().string(containsString("href=\"/\"")))
@@ -56,11 +56,11 @@ class HeaderTests {
 
     @Test
     void headerMarksCurrentSection() throws Exception {
-        mockMvc.perform(get("/surveyor"))
+        mockMvc.perform(get("/surveyor").session(TestHelpers.surveyorSession()))
                 .andExpect(content().string(containsString("href=\"/surveyor\" aria-current=\"page\"")));
-        mockMvc.perform(get("/respondent"))
+        mockMvc.perform(get("/respondent").session(TestHelpers.surveyorSession()))
                 .andExpect(content().string(containsString("href=\"/respondent\" aria-current=\"page\"")));
-        mockMvc.perform(get("/"))
+        mockMvc.perform(get("/").session(TestHelpers.surveyorSession()))
                 .andExpect(content().string(not(containsString("aria-current"))));
     }
 
@@ -68,7 +68,7 @@ class HeaderTests {
     void fillPageDoesNotLinkToSurveyorPage() throws Exception {
         Survey open = saveSurvey(true);
 
-        mockMvc.perform(get("/surveys/" + open.getId() + "/fill"))
+        mockMvc.perform(get("/surveys/" + open.getId() + "/fill").session(TestHelpers.surveyorSession()))
                 .andExpect(content().string(not(containsString("href=\"/surveys/" + open.getId() + "\""))));
     }
 }

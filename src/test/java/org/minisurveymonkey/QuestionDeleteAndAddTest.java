@@ -53,7 +53,7 @@ class QuestionEditDeleteTest {
     void editFormIsPrefilled() throws Exception {
         Survey s = surveyWith(question("Favourite color?", QuestionType.TEXT));
         Question q = s.getQuestions().get(0);
-        mockMvc.perform(get(questionUrl(s, q.getId()) + "/edit"))
+        mockMvc.perform(get(questionUrl(s, q.getId()) + "/edit").session(TestHelpers.surveyorSession()))
                 .andExpect(status().isOk())
                 .andExpect(view().name("edit-question"))
                 .andExpect(model().attribute("question", q));
@@ -64,7 +64,7 @@ class QuestionEditDeleteTest {
     void savesEdit() throws Exception {
         Survey s = surveyWith(question("Old text", QuestionType.TEXT));
         long qid = s.getQuestions().get(0).getId();
-        mockMvc.perform(post(questionUrl(s, qid) + "/edit")
+        mockMvc.perform(post(questionUrl(s, qid) + "/edit").session(TestHelpers.surveyorSession())
                         .param("text", "New text")
                         .param("questionType", "TEXT"))
                 .andExpect(status().is3xxRedirection())
@@ -77,7 +77,7 @@ class QuestionEditDeleteTest {
     void rejectsInvalidEdit() throws Exception {
         Survey s = surveyWith(question("Rate", QuestionType.NUMBER));
         long qid = s.getQuestions().get(0).getId();
-        mockMvc.perform(post(questionUrl(s, qid) + "/edit")
+        mockMvc.perform(post(questionUrl(s, qid) + "/edit").session(TestHelpers.surveyorSession())
                         .param("text", "Rate")
                         .param("questionType", "NUMBER")
                         .param("minValue", "10")
@@ -95,9 +95,9 @@ class QuestionEditDeleteTest {
         Survey mine = surveyWith(question("mine", QuestionType.TEXT));
         Survey other = surveyWith(question("not mine", QuestionType.TEXT));
         long otherQid = other.getQuestions().get(0).getId();
-        mockMvc.perform(get(questionUrl(mine, otherQid) + "/edit"))
+        mockMvc.perform(get(questionUrl(mine, otherQid) + "/edit").session(TestHelpers.surveyorSession()))
                 .andExpect(status().isNotFound());
-        mockMvc.perform(post(questionUrl(mine, otherQid) + "/delete"))
+        mockMvc.perform(post(questionUrl(mine, otherQid) + "/delete").session(TestHelpers.surveyorSession()))
                 .andExpect(status().isNotFound());
     }
     // Create and save a closed survey with one text question
@@ -111,7 +111,7 @@ class QuestionEditDeleteTest {
     @Test
     void showsLockMessage() throws Exception {
         Survey s = closedSurvey();
-        mockMvc.perform(get("/surveys/" + s.getId() + "/questions"))
+        mockMvc.perform(get("/surveys/" + s.getId() + "/questions").session(TestHelpers.surveyorSession()))
                 .andExpect(status().isOk())
                 .andExpect(model().attributeExists("locked"));
     }
@@ -120,7 +120,7 @@ class QuestionEditDeleteTest {
     @Test
     void cannotAddWhenClosed() throws Exception {
         Survey s = closedSurvey();
-        mockMvc.perform(post("/surveys/" + s.getId() + "/questions")
+        mockMvc.perform(post("/surveys/" + s.getId() + "/questions").session(TestHelpers.surveyorSession())
                         .param("text", "New")
                         .param("questionType", "TEXT"))
                 .andExpect(status().isForbidden());
@@ -132,7 +132,7 @@ class QuestionEditDeleteTest {
     void cannotEditWhenClosed() throws Exception {
         Survey s = closedSurvey();
         long qid = s.getQuestions().get(0).getId();
-        mockMvc.perform(get(questionUrl(s, qid) + "/edit"))
+        mockMvc.perform(get(questionUrl(s, qid) + "/edit").session(TestHelpers.surveyorSession()))
                 .andExpect(status().isForbidden());
     }
 
@@ -141,7 +141,7 @@ class QuestionEditDeleteTest {
     void cannotDeleteWhenClosed() throws Exception {
         Survey s = closedSurvey();
         long qid = s.getQuestions().get(0).getId();
-        mockMvc.perform(post(questionUrl(s, qid) + "/delete"))
+        mockMvc.perform(post(questionUrl(s, qid) + "/delete").session(TestHelpers.surveyorSession()))
                 .andExpect(status().isForbidden());
         assertEquals(1, surveyRepository.findById(s.getId()).get().getQuestions().size());
     }
