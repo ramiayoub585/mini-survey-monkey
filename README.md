@@ -39,6 +39,7 @@ The `prod` profile reads its connection settings from environment variables
 | `DB_URL` | `jdbc:postgresql://<server>.postgres.database.azure.com:5432/surveydb?sslmode=require` |
 | `DB_USERNAME` | database admin login |
 | `DB_PASSWORD` | database password |
+| `SURVEYOR_PASSWORD` | password for the surveyor login |
 
 To run locally against the Azure database, set those variables and add your IP
 to the server's firewall (Azure portal → server → Networking).
