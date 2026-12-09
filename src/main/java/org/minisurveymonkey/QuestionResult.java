@@ -1,6 +1,7 @@
 package org.minisurveymonkey;
 
 import java.util.*;
+import org.jspecify.annotations.Nullable;
 
 /**
  * The combined results of answers to a question. Once the surveyor closes a survey, all responses recorded by the respondents are saved for that question.
@@ -78,7 +79,7 @@ public class QuestionResult {
     }
 
     // Turns an answer into a number so answers sort numerically; null if it is not a number
-    private static Double toNumber(String value) {
+    private static @Nullable Double toNumber(String value) {
         try {
             return Double.parseDouble(value);
         } catch (NumberFormatException e) {
