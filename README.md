@@ -82,6 +82,18 @@ The final release, shown at the final demo:
 - **Demo feedback:** Fix the bugs and usability issues found at the Milestone 2 demo.
 - **Tests:** Tests for each new feature, keeping CI green on every pull request.
 
+## Spring Boot 4 Features
+
+- **API Versioning:** Supports multiple versions of the survey results API using the `X-API-Version` header. Implemented in `ResultsApiController.java`.
+
+- **JSpecify/NullAway:** Uses nullability annotations and compile-time static analysis to detect potential null-related errors. Configured in `package-info.java` and `pom.xml`.
+
+- **@Retryable:** Automatically retries survey response saves when transient database failures occur. Implemented in `ResponseService.java`.
+
+- **@ConcurrencyLimit:** Limits simultaneous survey results calculations to two per application instance by default. Implemented in `ResultsService.java`.
+
+All four features are covered by automated tests. Retry, concurrency and API versioning settings are configurable in `application.properties`.
+
 ## UML Diagram
 The class diagram for Milestone 2. It adds `OptionParser`, chart data in `QuestionResult`, editing and deleting questions in `QuestionController`, and the confirmation page in `ResponseController`. The source is `docs/uml-class-diagram.puml`.
 

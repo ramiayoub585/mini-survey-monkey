@@ -2,6 +2,7 @@ package org.minisurveymonkey;
 
 import jakarta.persistence.*;
 import java.util.*;
+import org.jspecify.annotations.Nullable;
 
 /**
  * The Questions that the surveyor can create in a survey. There are three types: TEXT (free-text answer), NUMBER (answer between minValue and maxValue) and
@@ -15,9 +16,9 @@ public class Question {
     private long id;
     @Enumerated(EnumType.STRING)
     private QuestionType questionType; // The type of question for the three choices mentioned above
-    private String text; // The question being show to the respondent
-    private Integer minValue; // Min value for Number questions only
-    private Integer maxValue; // Max value for Number questions only
+    private @Nullable String text; // The question being show to the respondent
+    private @Nullable Integer minValue; // Min value for Number questions only
+    private @Nullable Integer maxValue; // Max value for Number questions only
     @ElementCollection
     @OrderColumn
     private List<String> options;
@@ -30,27 +31,27 @@ public class Question {
         return id;
     }
 
-    public String getText() {
+    public @Nullable String getText() {
         return text;
     }
 
-    public void setText(String text) {
+    public void setText(@Nullable String text) {
         this.text = text;
     }
 
-    public Integer getMinValue() {
+    public @Nullable Integer getMinValue() {
         return minValue;
     }
 
-    public void setMinValue(Integer minValue) {
+    public void setMinValue(@Nullable Integer minValue) {
         this.minValue = minValue;
     }
 
-    public Integer getMaxValue() {
+    public @Nullable Integer getMaxValue() {
         return maxValue;
     }
 
-    public void setMaxValue(Integer maxValue) {
+    public void setMaxValue(@Nullable Integer maxValue) {
         this.maxValue = maxValue;
     }
 
@@ -63,7 +64,7 @@ public class Question {
      * This check ensures that question has all complete attributes, ie. a type and text, min and max for number values, etc.
      * @return An error message to the user or null if the question is complete.
      */
-    public String validate(){
+    public @Nullable String validate(){
         if(questionType == null){
             return "Please choose a question type";
         }

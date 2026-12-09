@@ -1,6 +1,7 @@
 package org.minisurveymonkey;
 
 import org.springframework.http.HttpStatus;
+import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
@@ -192,7 +193,7 @@ public class QuestionController {
      * @param survey Survey that may be locked.
      * @return Explanation of why it is locked/
      */
-    private String lockReason(Survey survey){
+    private @Nullable String lockReason(Survey survey){
         if(!survey.isActive())return "Survey is closed, questions cannot be changed";
         if(responseRepository.existsBySurvey(survey))return "The survey already has responses, questions cannot be changed";
         return null;
