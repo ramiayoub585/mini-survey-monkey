@@ -13,37 +13,71 @@
   <title th:text="'Results - ' + ${survey.title}">Results</title>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
   <script>
-    const COLORS = ['#1d4fb8', '#e69f00', '#009e73', '#cc79a7', '#56b4e9', '#d55e00', '#80868e'];
-
     // Draws one chart: a bar histogram for NUMBER, a pie chart for CHOICE
     function drawChart(index, type, labels, values) {
       const canvas = document.getElementById('chart-' + index);
       if (!canvas) return;
+
       const style = getComputedStyle(canvas);
+
+      // Use the colour palette
+      const COLORS = ['--olive', '--brown', '--tan', '--olive-dark', '--brown-dark', '--olive-deep'
+      ].map(color => style.getPropertyValue(color).trim());
+
       Chart.defaults.font.family = style.fontFamily;
-      Chart.defaults.color = style.getPropertyValue('--ink-muted');
+      Chart.defaults.color = style.getPropertyValue('--ink-muted').trim();
+
       if (type === 'CHOICE') {
         const total = values.reduce((a, b) => a + b, 0);
+
         new Chart(canvas, {
           type: 'pie',
           data: {
-            // The legend and tooltips show each option with its count and percentage
             labels: labels.map((label, i) =>
-                    label + ': ' + values[i] + ' (' + (total ? Math.round(values[i] * 100 / total) : 0) + '%)'),
-            datasets: [{ data: values, backgroundColor: values.map((v, i) => COLORS[i % COLORS.length]) }]
+                    label + ': ' + values[i] + ' (' +
+                    (total ? Math.round(values[i] * 100 / total) : 0) + '%)'),
+            datasets: [{
+              data: values,
+              backgroundColor: values.map((v, i) => COLORS[i % COLORS.length]),
+              borderColor: style.getPropertyValue('--paper').trim(),
+              borderWidth: 2
+            }]
           },
-          options: { aspectRatio: 1.5 }
+          options: {
+            aspectRatio: 1.5
+          }
         });
       } else {
         new Chart(canvas, {
           type: 'bar',
           data: {
             labels: labels,
-            datasets: [{ label: 'Number of answers', data: values, backgroundColor: COLORS[0] }]
+            datasets: [{
+              label: 'Number of answers',
+              data: values,
+              backgroundColor: COLORS[0],
+              borderColor: COLORS[3],
+              borderWidth: 1
+            }]
           },
           options: {
-            plugins: { legend: { display: false } },
-            scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
+            plugins: {
+              legend: { display: false }
+            },
+            scales: {
+              x: {
+                grid: {
+                  color: style.getPropertyValue('--rule').trim()
+                }
+              },
+              y: {
+                beginAtZero: true,
+                ticks: { precision: 0 },
+                grid: {
+                  color: style.getPropertyValue('--rule').trim()
+                }
+              }
+            }
           }
         });
       }
@@ -52,8 +86,8 @@
 </head>
 <body>
 <header th:replace="~{fragments/header :: header('surveyor')}"></header>
-<h1 th:text="${survey.title}">Survey title</h1>
-<p><a class="button" th:href="@{/surveys/{id}(id=${survey.id})}">Back to Survey Page</a></p>
+<h1 th:text="'Results - ' + ${survey.title}">Survey results</h1>
+<p><a class="button" th:href="@{/surveys/{id}(id=${survey.id})}">Back to survey</a></p>
 
 <p>Responses: <span th:text="${responseCount}">0</span></p>
 <p th:if="${responseCount == 0}">No responses yet. Charts will appear here once someone has answered the survey.</p>
