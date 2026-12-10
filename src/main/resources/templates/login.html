@@ -4,11 +4,11 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <link rel="stylesheet" th:href="@{/css/style.css}">
-  <title>Surveyor login</title>
+  <title>Surveyor Login</title>
 </head>
 <body>
 <header th:replace="~{fragments/header :: header('login')}"></header>
-<h1>Surveyor login</h1>
+<h1>Surveyor Login</h1>
 
 <p class="error" role="alert" th:if="${error}" th:text="${error}">Error message</p>
 <form th:action="@{/login}" method="post">

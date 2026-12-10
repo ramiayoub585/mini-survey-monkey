@@ -39,6 +39,7 @@ The `prod` profile reads its connection settings from environment variables
 | `DB_URL` | `jdbc:postgresql://<server>.postgres.database.azure.com:5432/surveydb?sslmode=require` |
 | `DB_USERNAME` | database admin login |
 | `DB_PASSWORD` | database password |
+| `SURVEYOR_PASSWORD` | password for the surveyor login |
 
 To run locally against the Azure database, set those variables and add your IP
 to the server's firewall (Azure portal → server → Networking).
@@ -98,20 +99,30 @@ The final release, shown at the final demo on December 10. Everything from Miles
 - **Restyled pages:** The surveyor, respondent, results and error pages all use the shared theme. Links that act like actions are now buttons, and duplicate "Back to..." links that the header already covers were removed.
 - **No dangling links:** Every link and button leads to a working page.
 - **Milestone 2 feedback:** The confirmation ("Response recorded") page now uses the shared styling, weekly scrum updates moved to one issue per week, and pull requests have two reviewers who comment.
-- **Tests:** New tests for the surveyor login, and CI stays green on every pull request.
+- **Spring Boot 4 features:** API versioning, JSpecify/NullAway, `@Retryable` and `@ConcurrencyLimit` from our group presentation are merged into the app (see Spring Boot 4 Features below).
+- **Tests:** New tests for the surveyor login, the Spring Boot 4 features, question validation and the respondent flow, and CI stays green on every pull request.
 
 ### Milestone 3 sprint
 The work was split into five bundles tracked as GitHub issues (#53 to #70): surveyor login (Andrew), shared theme and home page (Mohammad), surveyor pages (Rami), results and error pages plus the Spring Boot 4 merge (Liam), and respondent pages, Milestone 2 feedback and documentation (Naomi). The shared theme merged first so everyone could restyle their pages on top of it, followed by a code freeze on December 8 and a run-through on the live Azure site on December 9.
 
-### Spring Boot 4 features (group presentation)
-For the group presentation we added four Spring Boot 4 features to the app: API versioning (a versioned JSON results endpoint selected with the `X-API-Version` header), JSpecify null-safety annotations checked by NullAway, `@Retryable`, and `@ConcurrencyLimit`. They live on the [`Group25_presentation_demo`](https://github.com/ramiayoub585/mini-survey-monkey/tree/Group25_presentation_demo) branch and are not part of `main`.
+## Spring Boot 4 Features
+
+- **API Versioning:** Supports multiple versions of the survey results API using the `X-API-Version` header. Implemented in `ResultsApiController.java`.
+
+- **JSpecify/NullAway:** Uses nullability annotations and compile-time static analysis to detect potential null-related errors. Configured in `package-info.java` and `pom.xml`.
+
+- **@Retryable:** Automatically retries survey response saves when transient database failures occur. Implemented in `ResponseService.java`.
+
+- **@ConcurrencyLimit:** Limits simultaneous survey results calculations to two per application instance by default. Implemented in `ResultsService.java`.
+
+All four features are covered by automated tests. Retry, concurrency and API versioning settings are configurable in `application.properties`.
 
 ## UML Diagram
-The class diagram for Milestone 3 shows the model classes only: the four JPA entities, the `QuestionType` enum, and the `QuestionResult` and `OptionParser` helpers. The model classes did not change in Milestone 3, since the surveyor login was built without a new entity. The source is `docs/uml-class-diagram.dot` and can be rendered with Graphviz (`dot -Tpng docs/uml-class-diagram.dot -o docs/uml-class-diagram.png`).
+The class diagram for Milestone 3 shows the whole application, grouped into packages: the **Model** (the four JPA entities, the `QuestionType` enum, and the `QuestionResult` and `OptionParser` helpers), **Repositories**, **Services** (`ResponseService` with `@Retryable`, `ResultsService` with `@ConcurrencyLimit`), **Controllers** (including `LoginController` and the versioned `ResultsApiController`) and **Config** (`WebConfig`, `SurveyorLoginInterceptor`, `ResilienceConfig`). The model classes did not change in Milestone 3: the surveyor login was built without a new entity.
 
 ![UML Class Diagram](docs/uml-class-diagram.png)
 
-The Milestone 1 diagram is kept in [docs/uml-class-diagram-milestone1.png](docs/uml-class-diagram-milestone1.png). The Milestone 2 diagram, which also showed controllers and repositories, is in `docs/uml-class-diagram.puml`.
+The Milestone 1 diagram is kept in [docs/uml-class-diagram-milestone1.png](docs/uml-class-diagram-milestone1.png). The Milestone 2 diagram source is in `docs/uml-class-diagram.puml`.
 
 ## Database Schema
 Mini-SurveyMonkey uses Spring Data JPA with Hibernate as its ORM. The tables are generated
@@ -166,8 +177,8 @@ updates the tables from the entity mappings (`spring.jpa.hibernate.ddl-auto=upda
 
 | Column | Items |
 |---|---|
-| Completed | Milestone 1 Jobs 1-5, Milestone 2 Bundles 1-5, M3 Shared theme, logo and home page, M3 Surveyor login and tests, M3 Surveyor pages restyle, M3 Respondent pages restyle, M3 Results and error pages restyle |
-| In progress | M3 No dangling links (#62), M3 Milestone 2 feedback (#68), M3 README, UML and DB schema (#69), Merge Spring Boot 4 demo work (#65) |
+| Completed | Milestone 1 Jobs 1-5, Milestone 2 Bundles 1-5, M3 Shared theme, logo and home page, M3 Surveyor login and tests, M3 Surveyor pages restyle, M3 Respondent pages restyle, M3 Results and error pages restyle, M3 No dangling links, Merge Spring Boot 4 demo work |
+| In progress | M3 Milestone 2 feedback (#68), M3 README, UML and DB schema (#69) |
 | Backlog | |
 
 ## Development Process
@@ -194,6 +205,12 @@ All test files are located in `src/test/java/org/minisurveymonkey/`.
 - **HeaderTests.java** - Shared header and navigation on every page.
 - **ErrorPageTests.java** - Friendly 404, 403 and generic error pages.
 - **LoginTests.java** - Surveyor login: redirects when logged out, wrong and correct passwords, respondent pages stay open.
+- **QuestionValidationTests.java** - Unit tests for `Question.validate()` (number ranges, choice options, blank text, missing type).
+- **RespondentFlowTests.java** - Respondent flow: closed surveys hidden, styled confirmation page, out-of-range numbers rejected, valid answers saved.
+- **ApiVersioningDemoTests.java** - Versioned results API (`X-API-Version` header).
+- **RetryDemoTests.java** - `@Retryable` on saving responses.
+- **ConcurrencyLimitDemoTests.java** - `@ConcurrencyLimit` on computing results.
+- **ResilienceExceptionHandlerTests.java** - Response when a request is rejected by the concurrency limit.
 - **TestHelpers.java** - Shared helper methods for creating test surveys and questions.
 
 ### Running Tests
