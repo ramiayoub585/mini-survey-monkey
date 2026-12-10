@@ -44,6 +44,21 @@ The `prod` profile reads its connection settings from environment variables
 To run locally against the Azure database, set those variables and add your IP
 to the server's firewall (Azure portal → server → Networking).
 
+### Surveyor login
+The surveyor pages (`/surveyor`, creating and closing surveys, questions and results) need a login.
+Respondent pages (`/respondent` and filling out a survey) stay open to everyone.
+
+There is one shared surveyor password. It is read from the `surveyor.password` property, which
+Spring also fills from the `SURVEYOR_PASSWORD` environment variable. It is never committed.
+
+- **Deployed app:** `SURVEYOR_PASSWORD` is set in the Azure App Service environment variables. Ask a team member for it.
+- **Running locally:** pass a password of your choice when starting the app, then log in with it at `/login`:
+  ```
+  java -jar target/Mini-SurveyMonkey-1.0-SNAPSHOT.jar --surveyor.password=<choose-one>
+  ```
+  In IntelliJ, add `--surveyor.password=<choose-one>` to the run configuration's program arguments.
+  If no password is set, every login attempt is rejected.
+
 ## Milestone 1 (Completed)
 An early prototype of the application. The application is not fully polished but the main functionalities are working and are the following: 
 
@@ -62,7 +77,7 @@ An early prototype of the application. The application is not fully polished but
 - Handle some bugs, ie. remove the ability to add a question when a survey is closed, displaying min/max values to respondent for number questions, etc.
 - Tests for the new features ensuring functionality of the program remains consistent. 
 
-## Milestone 2 (Current Phase)
+## Milestone 2 (Completed)
 The alpha release. Everything from Milestone 1 works, plus the features and fixes from the TA's feedback:
 
 - **Surveys:** A surveyor creates surveys and manages them from one list, with each survey marked Open or Closed.
@@ -75,13 +90,20 @@ The alpha release. Everything from Milestone 1 works, plus the features and fixe
 
 Surveyor login, from the Milestone 2 plan above, was moved to Milestone 3.
 
-## Milestone 3 Plan
-The final release, shown at the final demo:
+## Milestone 3 (Final Release)
+The final release, shown at the final demo on December 10. Everything from Milestones 1 and 2 still works, plus:
 
-- **Surveyor login:** Surveyors sign in, and each surveyor only sees and manages their own surveys. Respondents can still answer without an account.
-- **Form accessibility:** Every question on the fill and add-question pages gets a proper label, so the forms work with screen readers and keyboards.
-- **Demo feedback:** Fix the bugs and usability issues found at the Milestone 2 demo.
-- **Tests:** Tests for each new feature, keeping CI green on every pull request.
+- **Surveyor login:** Surveyor pages are behind a login page with one shared surveyor password (see How to Run). The login is kept in the HTTP session, and a Log out button ends it. Respondents still answer surveys without an account. We chose a single shared password over per-surveyor accounts so the login needed no new entity and no database changes.
+- **Shared theme:** One team palette (olive buttons, brown and cream pages), the Nunito font and the team logo in the top-left header of every page.
+- **Home page:** Two large buttons, "I'm a Surveyor" and "I'm a Respondent", replace the old text links.
+- **Restyled pages:** The surveyor, respondent, results and error pages all use the shared theme. Links that act like actions are now buttons, and duplicate "Back to..." links that the header already covers were removed.
+- **No dangling links:** Every link and button leads to a working page.
+- **Milestone 2 feedback:** The confirmation ("Response recorded") page now uses the shared styling, weekly scrum updates moved to one issue per week, and pull requests have two reviewers who comment.
+- **Spring Boot 4 features:** API versioning, JSpecify/NullAway, `@Retryable` and `@ConcurrencyLimit` from our group presentation are merged into the app (see Spring Boot 4 Features below).
+- **Tests:** New tests for the surveyor login, the Spring Boot 4 features, question validation and the respondent flow, and CI stays green on every pull request.
+
+### Milestone 3 sprint
+The work was split into five bundles tracked as GitHub issues (#53 to #70): surveyor login (Andrew), shared theme and home page (Mohammad), surveyor pages (Rami), results and error pages plus the Spring Boot 4 merge (Liam), and respondent pages, Milestone 2 feedback and documentation (Naomi). The shared theme merged first so everyone could restyle their pages on top of it, followed by a code freeze on December 8 and a run-through on the live Azure site on December 9.
 
 ## Spring Boot 4 Features
 
@@ -96,15 +118,16 @@ The final release, shown at the final demo:
 All four features are covered by automated tests. Retry, concurrency and API versioning settings are configurable in `application.properties`.
 
 ## UML Diagram
-The class diagram for Milestone 2. It adds `OptionParser`, chart data in `QuestionResult`, editing and deleting questions in `QuestionController`, and the confirmation page in `ResponseController`. The source is `docs/uml-class-diagram.puml`.
+The class diagram for Milestone 3 shows the whole application, grouped into packages: the **Model** (the four JPA entities, the `QuestionType` enum, and the `QuestionResult` and `OptionParser` helpers), **Repositories**, **Services** (`ResponseService` with `@Retryable`, `ResultsService` with `@ConcurrencyLimit`), **Controllers** (including `LoginController` and the versioned `ResultsApiController`) and **Config** (`WebConfig`, `SurveyorLoginInterceptor`, `ResilienceConfig`). The model classes did not change in Milestone 3: the surveyor login was built without a new entity.
 
 ![UML Class Diagram](docs/uml-class-diagram.png)
 
-The Milestone 1 diagram is kept in [docs/uml-class-diagram-milestone1.png](docs/uml-class-diagram-milestone1.png).
+The Milestone 1 diagram is kept in [docs/uml-class-diagram-milestone1.png](docs/uml-class-diagram-milestone1.png). The Milestone 2 diagram source is in `docs/uml-class-diagram.puml`.
 
 ## Database Schema
 Mini-SurveyMonkey uses Spring Data JPA with Hibernate as its ORM. The tables are generated
 from the JPA entity classes. This diagram was generated from the production PostgreSQL database.
+The entity classes did not change in Milestone 3 (the surveyor login stores nothing in the database), so it still matches the final release.
 
 ![Database Schema](docs/schema-diagram.png)
 
@@ -131,6 +154,9 @@ Hibernate also generates additional tables to persist collections and relationsh
 - **`question_options`**: one row per multiple-choice option; `options_order` keeps their order (`@ElementCollection` + `@OrderColumn`).
 - **`survey_response_answers`**: join table linking each response to its answers (`@OneToMany` without `mappedBy`).
 
+- **Enums:** `questionType` is stored as its name in a text column (`@Enumerated(EnumType.STRING)`), so the column holds `TEXT`, `NUMBER` or `CHOICE` rather than a number.
+- **Ids:** every entity uses a generated `long` id (`@Id @GeneratedValue`).
+
 ### Question Types
 Questions use the `QuestionType` enumeration, which has the following options:
 
@@ -151,9 +177,9 @@ updates the tables from the entity mappings (`spring.jpa.hibernate.ddl-auto=upda
 
 | Column | Items |
 |---|---|
-| Completed | Job 1 Setup and surveys, Job 2 Add questions to a survey, Job 3 Filling out, Job 4 Close and results, Job 5 Tests and demo, Make repo public and protect main, Bundle 1 Real database and schema, Bundle 2 Edit/delete questions, Bundle 3 Answer validation, confirmation and test cleanup, Bundle 5 Results charts and multiple-choice fix, Bundle 4 Header, styling and README|
-| In progress |  |
-| Backlog | Milestone 3 plan above |
+| Completed | Milestone 1 Jobs 1-5, Milestone 2 Bundles 1-5, M3 Shared theme, logo and home page, M3 Surveyor login and tests, M3 Surveyor pages restyle, M3 Respondent pages restyle, M3 Results and error pages restyle, M3 No dangling links, Merge Spring Boot 4 demo work |
+| In progress | M3 Milestone 2 feedback (#68), M3 README, UML and DB schema (#69) |
+| Backlog | |
 
 ## Development Process
 - Every feature is built on its own branch.
@@ -178,6 +204,13 @@ All test files are located in `src/test/java/org/minisurveymonkey/`.
 - **QuestionResultsTests.java** - Results counts, histograms and pie chart data.
 - **HeaderTests.java** - Shared header and navigation on every page.
 - **ErrorPageTests.java** - Friendly 404, 403 and generic error pages.
+- **LoginTests.java** - Surveyor login: redirects when logged out, wrong and correct passwords, respondent pages stay open.
+- **QuestionValidationTests.java** - Unit tests for `Question.validate()` (number ranges, choice options, blank text, missing type).
+- **RespondentFlowTests.java** - Respondent flow: closed surveys hidden, styled confirmation page, out-of-range numbers rejected, valid answers saved.
+- **ApiVersioningDemoTests.java** - Versioned results API (`X-API-Version` header).
+- **RetryDemoTests.java** - `@Retryable` on saving responses.
+- **ConcurrencyLimitDemoTests.java** - `@ConcurrencyLimit` on computing results.
+- **ResilienceExceptionHandlerTests.java** - Response when a request is rejected by the concurrency limit.
 - **TestHelpers.java** - Shared helper methods for creating test surveys and questions.
 
 ### Running Tests
