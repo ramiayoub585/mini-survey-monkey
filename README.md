@@ -177,8 +177,8 @@ updates the tables from the entity mappings (`spring.jpa.hibernate.ddl-auto=upda
 
 | Column | Items |
 |---|---|
-| Completed | Milestone 1 Jobs 1-5, Milestone 2 Bundles 1-5, M3 Shared theme, logo and home page, M3 Surveyor login and tests, M3 Surveyor pages restyle, M3 Respondent pages restyle, M3 Results and error pages restyle, M3 No dangling links, Merge Spring Boot 4 demo work |
-| In progress | M3 Milestone 2 feedback (#68), M3 README, UML and DB schema (#69) |
+| Completed | Milestone 1 Jobs 1-5, Milestone 2 Bundles 1-5, M3 Shared theme, logo and home page, M3 Surveyor login and tests, M3 Surveyor pages restyle, M3 Respondent pages restyle, M3 Results and error pages restyle, M3 No dangling links, Merge Spring Boot 4 demo work, M3 Milestone 2 feedback (#68), M3 README, UML and DB schema (#69) |
+| In progress |  |
 | Backlog | |
 
 ## Development Process
